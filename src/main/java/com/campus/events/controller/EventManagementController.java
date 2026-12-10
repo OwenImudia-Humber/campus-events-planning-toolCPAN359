@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -23,9 +24,15 @@ public class EventManagementController {
 
     private final AtomicLong nextId = new AtomicLong(1);
 
+    @ModelAttribute("today")
+    public String today() {
+        return LocalDate.now().toString();
+    }
+
     @GetMapping
     public String manageEvents(Model model) {
-        model.addAttribute("events", java.util.List.copyOf(events.values()));
+        model.addAttribute("events",
+                java.util.List.copyOf(events.values()));
         return "manage-events";
     }
 
@@ -44,9 +51,22 @@ public class EventManagementController {
             @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam("time") @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime time,
             @RequestParam("location") String location,
-            @RequestParam("category") String category) {
+            @RequestParam("category") String category,
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
-        validateEvent(name, description, location, category);
+        ManagedEvent event = new ManagedEvent(
+                0, name, description, date, time,
+                location, category, false);
+
+        String error = validateEvent(event);
+
+        if (error != null) {
+            model.addAttribute("event", event);
+            model.addAttribute("editing", false);
+            model.addAttribute("error", error);
+            return "event-form";
+        }
 
         long id = nextId.getAndIncrement();
 
@@ -54,11 +74,15 @@ public class EventManagementController {
                 id, name, description, date, time,
                 location, category, false));
 
+        redirectAttributes.addFlashAttribute(
+                "success", "Event created successfully.");
+
         return "redirect:/manage-events";
     }
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable("id") long id, Model model) {
+
         ManagedEvent event = findEvent(id);
 
         if (event.cancelled()) {
@@ -80,9 +104,29 @@ public class EventManagementController {
             @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam("time") @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime time,
             @RequestParam("location") String location,
-            @RequestParam("category") String category) {
+            @RequestParam("category") String category,
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
-        validateEvent(name, description, location, category);
+        ManagedEvent existingEvent = findEvent(id);
+
+        if (existingEvent.cancelled()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Event is cancelled");
+        }
+
+        ManagedEvent updatedEvent = new ManagedEvent(
+                id, name, description, date, time,
+                location, category, false);
+
+        String error = validateEvent(updatedEvent);
+
+        if (error != null) {
+            model.addAttribute("event", updatedEvent);
+            model.addAttribute("editing", true);
+            model.addAttribute("error", error);
+            return "event-form";
+        }
 
         events.compute(id, (key, event) -> {
             if (event == null) {
@@ -95,16 +139,19 @@ public class EventManagementController {
                         HttpStatus.BAD_REQUEST, "Event is cancelled");
             }
 
-            return new ManagedEvent(
-                    id, name, description, date, time,
-                    location, category, false);
+            return updatedEvent;
         });
+
+        redirectAttributes.addFlashAttribute(
+                "success", "Event updated successfully.");
 
         return "redirect:/manage-events";
     }
 
     @PostMapping("/{id}/cancel")
-    public String cancelEvent(@PathVariable("id") long id) {
+    public String cancelEvent(
+            @PathVariable("id") long id,
+            RedirectAttributes redirectAttributes) {
 
         events.compute(id, (key, event) -> {
             if (event == null) {
@@ -123,6 +170,9 @@ public class EventManagementController {
                     true);
         });
 
+        redirectAttributes.addFlashAttribute(
+                "success", "Event cancelled successfully.");
+
         return "redirect:/manage-events";
     }
 
@@ -137,12 +187,19 @@ public class EventManagementController {
         return event;
     }
 
-    private void validateEvent(String name, String description,
-                               String location, String category) {
-        if (name.isBlank() || description.isBlank()
-                || location.isBlank() || category.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "All fields are required");
+    private String validateEvent(ManagedEvent event) {
+
+        if (event.name().isBlank()
+                || event.description().isBlank()
+                || event.location().isBlank()
+                || event.category().isBlank()) {
+            return "All fields are required.";
         }
+
+        if (event.date().isBefore(LocalDate.now())) {
+            return "Event date cannot be in the past.";
+        }
+
+        return null;
     }
 }
