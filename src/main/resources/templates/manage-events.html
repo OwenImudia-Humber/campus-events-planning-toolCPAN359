@@ -15,6 +15,11 @@
         <p class="subtitle">
             Create, edit and cancel campus events.
         </p>
+        <div th:if="${success}"
+     th:text="${success}"
+     class="message success-message"
+     role="status">
+</div>
 
         <div class="toolbar">
             <a th:href="@{/events}" class="button secondary">
