@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Campus Events</title>
+    <link rel="stylesheet" th:href="@{/css/event-management.css}">
+</head>
+<body>
+
+    <main class="container">
+
+        <h1>Manage Campus Events</h1>
+
+        <p class="subtitle">
+            Create, edit and cancel campus events.
+        </p>
+
+        <div class="toolbar">
+            <a th:href="@{/events}" class="button secondary">
+                Upcoming Events
+            </a>
+
+            <a th:href="@{/manage-events/create}" class="button">
+                Create Event
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(events)}" class="empty-message">
+            <p>No events have been created yet.</p>
+        </div>
+
+        <div class="events-container">
+
+            <div th:each="event : ${events}" class="event-card">
+
+                <h2 th:text="${event.name()}"></h2>
+
+                <p th:text="${event.description()}"></p>
+
+                <div class="event-details">
+
+                    <p>
+                        <strong>Date:</strong>
+                        <span th:text="${event.date()}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Time:</strong>
+                        <span th:text="${event.time()}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        <span th:text="${event.location()}"></span>
+                    </p>
+
+                    <span class="event-category"
+                          th:text="${event.category()}"></span>
+
+                    <span th:if="${event.cancelled()}"
+                          class="status cancelled">
+                        Cancelled
+                    </span>
+
+                    <span th:unless="${event.cancelled()}"
+                          class="status active">
+                        Active
+                    </span>
+
+                </div>
+
+                <div class="actions" th:unless="${event.cancelled()}">
+
+                    <a class="button"
+                       th:href="@{/manage-events/{id}/edit(id=${event.id()})}">
+                        Edit
+                    </a>
+
+                    <form method="post"
+                          th:action="@{/manage-events/{id}/cancel(id=${event.id()})}"
+                          onsubmit="return confirm('Are you sure you want to cancel this event?');">
+
+                        <button type="submit" class="button danger">
+                            Cancel Event
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
