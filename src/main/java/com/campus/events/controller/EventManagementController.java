@@ -25,7 +25,7 @@ public class EventManagementController {
 
     @GetMapping
     public String manageEvents(Model model) {
-        model.addAttribute("events", events.values());
+        model.addAttribute("events", java.util.List.copyOf(events.values()));
         return "manage-events";
     }
 
