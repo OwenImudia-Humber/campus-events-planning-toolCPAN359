@@ -21,7 +21,7 @@ public class EventController {
                 "description", "Meet other students interested in technology and software development.",
                 "date", "December 15, 2026",
                 "time", "2:00 PM",
-                "location", "Computer Lab 204",
+                "location", "CPAN 204",
                 "category", "Technology"
             ),
 
