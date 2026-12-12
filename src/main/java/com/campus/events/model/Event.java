@@ -33,10 +33,15 @@ public class Event {
     @Column(nullable = false, columnDefinition = "BIT(1)")
     private boolean cancelled;
 
+    @Column(name = "organizer_id")
+    private Long organizerId;
+
     protected Event() {
     }
 
-    public Event(String name, String description, LocalDate date, LocalTime time, String location, String category, boolean cancelled) {
+    public Event(String name, String description, LocalDate date,
+                 LocalTime time, String location, String category,
+                 boolean cancelled) {
         this.name = name;
         this.description = description;
         this.date = date;
@@ -74,8 +79,16 @@ public class Event {
         return category;
     }
 
-        public boolean isCancelled() {
+    public boolean isCancelled() {
         return cancelled;
+    }
+
+    public Long getOrganizerId() {
+        return organizerId;
+    }
+
+    public void setOrganizerId(Long organizerId) {
+        this.organizerId = organizerId;
     }
 
     public void updateDetails(String name, String description,
