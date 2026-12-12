@@ -5,18 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upcoming Campus Events</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
 
     <style>
 
-.account-links {
-    text-align: center;
-    margin-bottom: 24px;
-}
-
-.account-links a + a {
-    margin-left: 12px;
-}
-        
 body {
     font-family: Arial, sans-serif;
     margin: 0;
@@ -107,10 +99,10 @@ h1 {
 </p>
 
 <nav class="account-links" aria-label="Account">
-    <a th:unless="${signedIn}" th:href="@{/login}">Sign in</a>
-    <a th:unless="${signedIn}" th:href="@{/register}">Create an account</a>
+    <a class="account-button" th:unless="${signedIn}" th:href="@{/login}">Sign in</a>
+    <a class="account-button account-button--secondary" th:unless="${signedIn}" th:href="@{/register}">Create an account</a>
     <form th:if="${signedIn}" th:action="@{/logout}" method="post">
-        <button type="submit">Sign out</button>
+        <button class="account-button account-button--secondary" type="submit">Sign out</button>
     </form>
 </nav>
 
