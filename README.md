@@ -2,7 +2,9 @@
 
 ## Local database and application setup
 
-Install JDK 24, MySQL 8.0.16 or newer (8.4 LTS recommended), and the MySQL command-line client. The repository includes the Maven Wrapper.
+Install JDK 24, MySQL 8.0.16 or newer (8.4 LTS recommended), and a matching MySQL command-line client. The repository includes the Maven Wrapper.
+
+On macOS with XAMPP MariaDB, use its bundled client (`/Applications/XAMPP/xamppfiles/bin/mysql` in place of `mysql` in the commands below) rather than a Homebrew MySQL 9.x client. MySQL 9.x no longer includes the `mysql_native_password` client plugin used by MariaDB 10.4. The schema collation is compatible with both MySQL and MariaDB.
 
 1. As a local MySQL administrator, create a database and a dedicated application account. Replace the example password before running these statements.
 
