@@ -19,6 +19,7 @@
         <a class="account-button account-button--secondary"
            th:unless="${signedIn}" th:href="@{/register}">Create an account</a>
         <a class="account-button" th:if="${isOrganizer}" th:href="@{/manage-events}">Manage events</a>
+        <a class="account-button" th:if="${isStudent}" th:href="@{/registrations}">My registrations</a>
         <form th:if="${signedIn}" th:action="@{/logout}" method="post">
             <button class="account-button account-button--secondary" type="submit">Sign out</button>
         </form>
@@ -55,6 +56,9 @@
         </div>
     </form>
 
+    <div th:if="${success}" th:text="${success}" class="message success-message" role="status"></div>
+    <div th:if="${error}" th:text="${error}" class="message error-message" role="alert"></div>
+
     <p class="date-error" th:if="${dateError}" th:text="${dateError}" role="alert"></p>
     <p class="results-count" th:if="${filtersActive}"
        th:text="${#lists.size(events)} + ' event(s) found'">
@@ -80,6 +84,19 @@
                 </p>
                 <p><strong>Location:</strong> <span th:text="${event.location}">Event location</span></p>
                 <span class="event-category" th:text="${event.category}">Category</span>
+            </div>
+
+            <div class="registration-actions" th:if="${isStudent}">
+                <form th:unless="${#lists.contains(registeredEventIds, event.id)}"
+                      th:action="@{/registrations/{id}/register(id=${event.id})}" method="post">
+                    <button class="account-button" type="submit">Register</button>
+                </form>
+
+                <form th:if="${#lists.contains(registeredEventIds, event.id)}"
+                      th:action="@{/registrations/{id}/cancel(id=${event.id})}" method="post"
+                      onsubmit="return confirm('Are you sure you want to cancel your registration?');">
+                    <button class="account-button account-button--secondary" type="submit">Cancel Registration</button>
+                </form>
             </div>
         </article>
     </section>
