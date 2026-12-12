@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS events (
     location VARCHAR(150) NOT NULL,
     category VARCHAR(80) NOT NULL,
     cancelled BIT(1) NOT NULL DEFAULT b'0',
+    organizer_id BIGINT,
+CONSTRAINT fk_events_organizer FOREIGN KEY (organizer_id) REFERENCES users (id),
     INDEX idx_events_date (event_date),
     INDEX idx_events_category_date (category, event_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

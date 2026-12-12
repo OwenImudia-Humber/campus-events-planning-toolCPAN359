@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${editing ? 'Edit Event' : 'Create Event'}"></title>
+    <link rel="stylesheet" th:href="@{/css/event-management.css}">
+</head>
+<body>
+
+    <main class="container">
+
+        <h1 th:text="${editing ? 'Edit Event' : 'Create Event'}"></h1>
+
+        <p class="subtitle">Enter the campus event information below.</p>
+        <div th:if="${error}"
+     th:text="${error}"
+     class="message error-message"
+     role="alert">
+</div>
+
+        <form class="event-form" method="post"
+              th:action="${editing} ? @{/manage-events/{id}/edit(id=${event.id()})} : @{/manage-events/create}">
+
+            <div class="form-group">
+                <label for="name">Event Name</label>
+                <input type="text" id="name" name="name"
+                       th:value="${event.name()}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description"
+                          rows="4" required
+                          th:text="${event.description()}"></textarea>
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="date">Date</label>
+                   <input type="date" id="date" name="date"
+       th:value="${event.date()}"
+       th:attr="min=${today}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="time">Time</label>
+                    <input type="time" id="time" name="time"
+                           th:value="${event.time()}" required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location"
+                       th:value="${event.location()}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <input type="text" id="category" name="category"
+                       th:value="${event.category()}" required>
+            </div>
+
+            <div class="actions">
+
+                <button type="submit" class="button"
+                        th:text="${editing ? 'Save Changes' : 'Create Event'}">
+                </button>
+
+                <a th:href="@{/manage-events}" class="button secondary">
+                    Back
+                </a>
+
+            </div>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

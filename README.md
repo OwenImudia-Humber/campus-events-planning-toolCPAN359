@@ -48,3 +48,27 @@ The sample accounts have random passwords. Use an account created through the fo
 ## Event data for integration
 
 `EventRepository` exposes the persisted `Event` entity under `com.campus.events.model`. It has the same event fields as Member 2's `ManagedEvent`, including a `LocalDate` date, `LocalTime` time, category, and cancellation flag. The schema indexes date and category/date. `Registration` links one user to one event and the database enforces a unique user/event pair. The current `/events` controller still uses its existing sample list until event discovery is integrated.
+
+## Event Management
+
+Event organizers can access /manage-events after logging in.
+
+Implemented features:
+- Create, edit and cancel campus events.
+- Prevent events from being scheduled in the past.
+- Display success and validation messages.
+- Save event information in MySQL.
+- Restrict event management to the event owner.
+
+### Database Update
+
+The events table now includes an organizer_id column
+to associate events with their creators.
+
+For existing databases that do not have this column,
+run the following SQL statement:
+
+ALTER TABLE events
+ADD COLUMN organizer_id BIGINT,
+ADD CONSTRAINT fk_events_organizer
+FOREIGN KEY (organizer_id) REFERENCES users(id);
