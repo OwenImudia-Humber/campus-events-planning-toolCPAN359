@@ -3,6 +3,7 @@ package com.campus.events.controller;
 import com.campus.events.model.Event;
 import com.campus.events.model.ManagedEvent;
 import com.campus.events.repository.EventRepository;
+import com.campus.events.repository.UserRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -10,9 +11,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -21,9 +22,12 @@ import java.time.LocalTime;
 public class EventManagementController {
 
     private final EventRepository eventRepository;
+    private final UserRepository userRepository;
 
-    public EventManagementController(EventRepository eventRepository) {
+    public EventManagementController(EventRepository eventRepository,
+                                     UserRepository userRepository) {
         this.eventRepository = eventRepository;
+        this.userRepository = userRepository;
     }
 
     @ModelAttribute("today")
@@ -32,9 +36,10 @@ public class EventManagementController {
     }
 
     @GetMapping
-    public String manageEvents(Model model) {
+    public String manageEvents(Model model, Principal principal) {
         model.addAttribute("events",
-                eventRepository.findAll(Sort.by("id"))
+                eventRepository.findAllByOrganizerIdOrderByIdAsc(
+                        organizerId(principal))
                         .stream()
                         .map(this::toManagedEvent)
                         .toList());
@@ -61,7 +66,8 @@ public class EventManagementController {
             @RequestParam("location") String location,
             @RequestParam("category") String category,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Principal principal) {
 
         ManagedEvent event = new ManagedEvent(
                 0, name, description, date, time,
@@ -76,9 +82,12 @@ public class EventManagementController {
             return "event-form";
         }
 
-        eventRepository.save(new Event(
+        Event newEvent = new Event(
                 name, description, date, time,
-                location, category, false));
+                location, category, false);
+
+        newEvent.setOrganizerId(organizerId(principal));
+        eventRepository.save(newEvent);
 
         redirectAttributes.addFlashAttribute(
                 "success", "Event created successfully.");
@@ -87,9 +96,11 @@ public class EventManagementController {
     }
 
     @GetMapping("/{id}/edit")
-    public String editForm(@PathVariable("id") long id, Model model) {
+    public String editForm(@PathVariable("id") long id,
+                           Model model,
+                           Principal principal) {
 
-        Event event = findEvent(id);
+        Event event = findEvent(id, principal);
 
         if (event.isCancelled()) {
             throw new ResponseStatusException(
@@ -113,9 +124,10 @@ public class EventManagementController {
             @RequestParam("location") String location,
             @RequestParam("category") String category,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Principal principal) {
 
-        Event existingEvent = findEvent(id);
+        Event existingEvent = findEvent(id, principal);
 
         if (existingEvent.isCancelled()) {
             throw new ResponseStatusException(
@@ -151,9 +163,10 @@ public class EventManagementController {
     @PostMapping("/{id}/cancel")
     public String cancelEvent(
             @PathVariable("id") long id,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Principal principal) {
 
-        Event event = findEvent(id);
+        Event event = findEvent(id, principal);
 
         event.cancel();
         eventRepository.save(event);
@@ -164,8 +177,22 @@ public class EventManagementController {
         return "redirect:/manage-events";
     }
 
-    private Event findEvent(long id) {
-        return eventRepository.findById(id)
+    private Long organizerId(Principal principal) {
+
+        if (principal == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Organizer not found");
+        }
+
+        return userRepository.findByEmail(principal.getName())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.FORBIDDEN, "Organizer not found"))
+                .getId();
+    }
+
+    private Event findEvent(long id, Principal principal) {
+        return eventRepository.findByIdAndOrganizerId(
+                        id, organizerId(principal))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Event not found"));
     }
