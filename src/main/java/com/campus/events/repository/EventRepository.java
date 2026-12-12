@@ -1,0 +1,25 @@
+package com.campus.events.repository;
+
+import com.campus.events.model.Event;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface EventRepository extends JpaRepository<Event, Long> {
+
+    @Query("""
+            SELECT e FROM Event e
+            WHERE (:search IS NULL OR LOWER(e.name) LIKE LOWER(CONCAT('%', :search, '%')))
+              AND (:category IS NULL OR e.category = :category)
+              AND (:fromDate IS NULL OR e.date >= :fromDate)
+            ORDER BY e.date, e.time
+            """)
+    List<Event> search(@Param("search") String search,
+                       @Param("category") String category,
+                       @Param("fromDate") LocalDate fromDate);
+
+    @Query("SELECT DISTINCT e.category FROM Event e ORDER BY e.category")
+    List<String> findDistinctCategories();
+}
