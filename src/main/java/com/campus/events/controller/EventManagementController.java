@@ -1,6 +1,8 @@
 package com.campus.events.controller;
 
+import com.campus.events.model.Event;
 import com.campus.events.model.ManagedEvent;
+import com.campus.events.repository.EventRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -8,21 +10,21 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.data.domain.Sort;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Map;
-import java.util.concurrent.ConcurrentSkipListMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Controller
 @RequestMapping("/manage-events")
 public class EventManagementController {
 
-    private final Map<Long, ManagedEvent> events =
-            new ConcurrentSkipListMap<>();
+    private final EventRepository eventRepository;
 
-    private final AtomicLong nextId = new AtomicLong(1);
+    public EventManagementController(EventRepository eventRepository) {
+        this.eventRepository = eventRepository;
+    }
 
     @ModelAttribute("today")
     public String today() {
@@ -32,7 +34,11 @@ public class EventManagementController {
     @GetMapping
     public String manageEvents(Model model) {
         model.addAttribute("events",
-                java.util.List.copyOf(events.values()));
+                eventRepository.findAll(Sort.by("id"))
+                        .stream()
+                        .map(this::toManagedEvent)
+                        .toList());
+
         return "manage-events";
     }
 
@@ -40,7 +46,9 @@ public class EventManagementController {
     public String createForm(Model model) {
         model.addAttribute("event",
                 new ManagedEvent(0, "", "", null, null, "", "", false));
+
         model.addAttribute("editing", false);
+
         return "event-form";
     }
 
@@ -68,10 +76,8 @@ public class EventManagementController {
             return "event-form";
         }
 
-        long id = nextId.getAndIncrement();
-
-        events.put(id, new ManagedEvent(
-                id, name, description, date, time,
+        eventRepository.save(new Event(
+                name, description, date, time,
                 location, category, false));
 
         redirectAttributes.addFlashAttribute(
@@ -83,19 +89,20 @@ public class EventManagementController {
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable("id") long id, Model model) {
 
-        ManagedEvent event = findEvent(id);
+        Event event = findEvent(id);
 
-        if (event.cancelled()) {
+        if (event.isCancelled()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Event is cancelled");
         }
 
-        model.addAttribute("event", event);
+        model.addAttribute("event", toManagedEvent(event));
         model.addAttribute("editing", true);
 
         return "event-form";
     }
 
+    @Transactional
     @PostMapping("/{id}/edit")
     public String editEvent(
             @PathVariable("id") long id,
@@ -108,9 +115,9 @@ public class EventManagementController {
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        ManagedEvent existingEvent = findEvent(id);
+        Event existingEvent = findEvent(id);
 
-        if (existingEvent.cancelled()) {
+        if (existingEvent.isCancelled()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Event is cancelled");
         }
@@ -128,19 +135,11 @@ public class EventManagementController {
             return "event-form";
         }
 
-        events.compute(id, (key, event) -> {
-            if (event == null) {
-                throw new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Event not found");
-            }
+        existingEvent.updateDetails(
+                name, description, date, time,
+                location, category);
 
-            if (event.cancelled()) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Event is cancelled");
-            }
-
-            return updatedEvent;
-        });
+        eventRepository.save(existingEvent);
 
         redirectAttributes.addFlashAttribute(
                 "success", "Event updated successfully.");
@@ -148,27 +147,16 @@ public class EventManagementController {
         return "redirect:/manage-events";
     }
 
+    @Transactional
     @PostMapping("/{id}/cancel")
     public String cancelEvent(
             @PathVariable("id") long id,
             RedirectAttributes redirectAttributes) {
 
-        events.compute(id, (key, event) -> {
-            if (event == null) {
-                throw new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Event not found");
-            }
+        Event event = findEvent(id);
 
-            return new ManagedEvent(
-                    event.id(),
-                    event.name(),
-                    event.description(),
-                    event.date(),
-                    event.time(),
-                    event.location(),
-                    event.category(),
-                    true);
-        });
+        event.cancel();
+        eventRepository.save(event);
 
         redirectAttributes.addFlashAttribute(
                 "success", "Event cancelled successfully.");
@@ -176,15 +164,22 @@ public class EventManagementController {
         return "redirect:/manage-events";
     }
 
-    private ManagedEvent findEvent(long id) {
-        ManagedEvent event = events.get(id);
+    private Event findEvent(long id) {
+        return eventRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Event not found"));
+    }
 
-        if (event == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Event not found");
-        }
-
-        return event;
+    private ManagedEvent toManagedEvent(Event event) {
+        return new ManagedEvent(
+                event.getId(),
+                event.getName(),
+                event.getDescription(),
+                event.getDate(),
+                event.getTime(),
+                event.getLocation(),
+                event.getCategory(),
+                event.isCancelled());
     }
 
     private String validateEvent(ManagedEvent event) {
@@ -196,8 +191,18 @@ public class EventManagementController {
             return "All fields are required.";
         }
 
+        if (event.date() == null || event.time() == null) {
+            return "Date and time are required.";
+        }
+
         if (event.date().isBefore(LocalDate.now())) {
             return "Event date cannot be in the past.";
+        }
+
+        if (event.name().length() > 150
+                || event.location().length() > 150
+                || event.category().length() > 80) {
+            return "Event name, location or category is too long.";
         }
 
         return null;
