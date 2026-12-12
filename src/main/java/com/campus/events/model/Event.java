@@ -74,7 +74,22 @@ public class Event {
         return category;
     }
 
-    public boolean isCancelled() {
+        public boolean isCancelled() {
         return cancelled;
+    }
+
+    public void updateDetails(String name, String description,
+                              LocalDate date, LocalTime time,
+                              String location, String category) {
+        this.name = name;
+        this.description = description;
+        this.date = date;
+        this.time = time;
+        this.location = location;
+        this.category = category;
+    }
+
+    public void cancel() {
+        this.cancelled = true;
     }
 }
