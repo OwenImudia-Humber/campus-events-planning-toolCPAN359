@@ -1,13 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upcoming Campus Events</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
 
     <style>
-        
+
 body {
     font-family: Arial, sans-serif;
     margin: 0;
@@ -70,6 +70,72 @@ h1 {
     padding-top: 12px;
 }
 
+.search-form {
+    max-width: 1000px;
+    margin: 0 auto 30px auto;
+    background: white;
+    padding: 20px 24px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 200px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #24344d;
+}
+
+.form-group input,
+.form-group select {
+    padding: 10px 12px;
+    border: 1px solid #d5dbe6;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    color: #24344d;
+    background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #3157a4;
+}
+
+.form-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.results-count {
+    max-width: 1000px;
+    margin: 0 auto 15px auto;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.event-cancelled {
+    display: inline-block;
+    background: #fde8e8;
+    color: #b42318;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-left: 6px;
+}
+
 .empty-message {
     text-align: center;
     color: #6b7280;
@@ -97,10 +163,52 @@ h1 {
     Discover activities, connect with students, and get involved on campus.
 </p>
 
+<nav class="account-links" aria-label="Account">
+    <a class="account-button" th:unless="${signedIn}" th:href="@{/login}">Sign in</a>
+    <a class="account-button account-button--secondary" th:unless="${signedIn}" th:href="@{/register}">Create an account</a>
+    <form th:if="${signedIn}" th:action="@{/logout}" method="post">
+        <button class="account-button account-button--secondary" type="submit">Sign out</button>
+    </form>
+</nav>
+
+<form class="search-form" th:action="@{/events}" method="get">
+
+    <div class="form-group">
+        <label for="search">Search by name</label>
+        <input type="text" id="search" name="search" th:value="${search}" placeholder="e.g. Career Fair">
+    </div>
+
+    <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+            <option value="">All categories</option>
+            <option th:each="cat : ${categories}"
+                    th:value="${cat}"
+                    th:text="${cat}"
+                    th:selected="${cat == selectedCategory}">Category</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="date">On or after date</label>
+        <input type="date" id="date" name="date" th:value="${selectedDate}">
+    </div>
+
+    <div class="form-buttons">
+        <button type="submit" class="account-button">Search</button>
+        <a th:href="@{/events}" class="account-button account-button--secondary">Clear</a>
+    </div>
+
+</form>
+
+<p class="results-count" th:if="${filtersActive}"
+   th:text="${#lists.size(events)} + ' event(s) found'">0 event(s) found</p>
+
 <div class="events-container">
 
        <div th:if="${#lists.isEmpty(events)}" class="empty-message">
-    <p>No upcoming events available right now.</p>
+    <p th:if="${filtersActive}">No events match your search. Try changing or clearing your filters.</p>
+    <p th:unless="${filtersActive}">No upcoming events available right now.</p>
 </div>
 
         <div th:each="event : ${events}" class="event-card">
@@ -108,10 +216,11 @@ h1 {
             <p th:text="${event.description}">Event Description</p>
 
             <div class="event-details">
-                <p th:text="${event.date}">Event Date</p>
-                <p th:text="${event.time}">Event Time</p>
+                <p th:text="${#temporals.format(event.date, 'MMMM d, yyyy')}">Event Date</p>
+                <p th:text="${#temporals.format(event.time, 'h:mm a')}">Event Time</p>
                 <p th:text="${event.location}">Event Location</p>
                 <span class="event-category" th:text="${event.category}">Category</span>
+                <span class="event-cancelled" th:if="${event.cancelled}">Cancelled</span>
             </div>
         </div>
 
