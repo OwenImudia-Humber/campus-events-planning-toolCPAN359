@@ -1,0 +1,48 @@
+# Campus Events Planning Tool
+
+## Local database and application setup
+
+Install JDK 24, MySQL 8.0.16 or newer (8.4 LTS recommended), and the MySQL command-line client. The repository includes the Maven Wrapper.
+
+1. As a local MySQL administrator, create a database and a dedicated application account. Replace the example password before running these statements.
+
+   ```sql
+   CREATE DATABASE campus_events CHARACTER SET utf8mb4;
+   CREATE USER 'campus_app'@'localhost' IDENTIFIED BY '<your-local-password>';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON campus_events.* TO 'campus_app'@'localhost';
+   ```
+
+2. From the repository root, apply the schema as the administrator. Optionally load the sample data once into a fresh database.
+
+   ```sh
+   mysql -u root -p campus_events < database.sql
+   mysql -u root -p campus_events < seed.sql
+   ```
+
+3. Set `DB_USER` and `DB_PASSWORD` in your shell or IDE run configuration. The default JDBC URL is `jdbc:mysql://localhost:3306/campus_events`. Set `DB_URL` if your host, port, or database differs. For Bash:
+
+   ```bash
+   export DB_USER=campus_app
+   read -rs -p "MySQL password: " DB_PASSWORD
+   echo
+   export DB_PASSWORD
+   ```
+
+4. Run `./mvnw spring-boot:run` and open `http://localhost:8080/events`. On Windows use `mvnw.cmd` instead of `./mvnw` and set the same environment variables in your terminal or IDE.
+5. Run `./mvnw clean verify` with the same database settings. The Spring Boot context test needs the initialized schema. Hibernate validates the tables at startup.
+
+## Accounts and permissions
+
+- Anyone can browse `/events` or create an account at `/register`. Sign in at `/login` and sign out using the button on the events page.
+- Account registration assigns the `STUDENT` role. The `/registrations` route and its subpaths are reserved for students when the event registration workflow is integrated.
+- `/manage-events` and its subpaths require the `ORGANIZER` role when the event management workflow is integrated. To make a local organizer, create an account with the registration form, run this update as the database administrator, then sign out and sign back in.
+
+  ```sql
+  UPDATE users SET role = 'ORGANIZER' WHERE email = 'your-email@example.test';
+  ```
+
+The sample accounts have random passwords. Use an account created through the form to try signing in.
+
+## Event data for integration
+
+`EventRepository` exposes the persisted `Event` entity under `com.campus.events.model`. It has the same event fields as Member 2's `ManagedEvent`, including a `LocalDate` date, `LocalTime` time, category, and cancellation flag. The schema indexes date and category/date. `Registration` links one user to one event and the database enforces a unique user/event pair. The current `/events` controller still uses its existing sample list until event discovery is integrated.

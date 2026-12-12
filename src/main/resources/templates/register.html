@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create an account | Campus Events</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+</head>
+<body class="auth-page">
+<main class="auth-card">
+    <h1>Create an account</h1>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+    <form th:action="@{/register}" method="post">
+        <p><label>Email <input type="email" name="email" autocomplete="username" maxlength="254" th:value="${email}" required></label></p>
+        <p><label>Password <input type="password" name="password" autocomplete="new-password" minlength="8" aria-describedby="password-hint" required></label></p>
+        <p class="auth-hint" id="password-hint">Use at least 8 characters and at most 72 UTF-8 bytes.</p>
+        <button class="account-button" type="submit">Create account</button>
+    </form>
+    <nav class="auth-links" aria-label="Account and events">
+        <a th:href="@{/login}">Sign in</a>
+        <a th:href="@{/events}">Browse events</a>
+    </nav>
+</main>
+</body>
+</html>

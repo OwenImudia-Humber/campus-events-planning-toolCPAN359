@@ -5,6 +5,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
@@ -12,7 +13,7 @@ import java.util.Map;
 public class EventController {
 
     @GetMapping("/events")
-    public String showUpcomingEvents(Model model) {
+    public String showUpcomingEvents(Model model, Principal principal) {
 
         List<Map<String, String>> events = List.of(
 
@@ -37,6 +38,7 @@ public class EventController {
         );
 
         model.addAttribute("events", events);
+        model.addAttribute("signedIn", principal != null);
 
         return "events";
     }

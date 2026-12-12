@@ -5,9 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upcoming Campus Events</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
 
     <style>
-        
+
 body {
     font-family: Arial, sans-serif;
     margin: 0;
@@ -96,6 +97,14 @@ h1 {
 <p class="subtitle">
     Discover activities, connect with students, and get involved on campus.
 </p>
+
+<nav class="account-links" aria-label="Account">
+    <a class="account-button" th:unless="${signedIn}" th:href="@{/login}">Sign in</a>
+    <a class="account-button account-button--secondary" th:unless="${signedIn}" th:href="@{/register}">Create an account</a>
+    <form th:if="${signedIn}" th:action="@{/logout}" method="post">
+        <button class="account-button account-button--secondary" type="submit">Sign out</button>
+    </form>
+</nav>
 
 <div class="events-container">
 
