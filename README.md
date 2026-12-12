@@ -45,9 +45,11 @@ On macOS with XAMPP MariaDB, use its bundled client (`/Applications/XAMPP/xamppf
 
 The sample accounts have random passwords. Use an account created through the form to try signing in.
 
-## Event data for integration
+## Event discovery and registration
 
-`EventRepository` exposes the persisted `Event` entity under `com.campus.events.model`. It has the same event fields as Member 2's `ManagedEvent`, including a `LocalDate` date, `LocalTime` time, category, and cancellation flag. The schema indexes date and category/date. `Registration` links one user to one event and the database enforces a unique user/event pair. The current `/events` controller still uses its existing sample list until event discovery is integrated.
+The public `/events` page reads upcoming, non-cancelled events from the database and supports name search, category filtering, and an on-or-after date filter. Organizer accounts also have a link to `/manage-events`.
+
+The registration entity and database constraints are present, but students cannot yet register for or cancel event registrations through the application.
 
 ## Event Management
 

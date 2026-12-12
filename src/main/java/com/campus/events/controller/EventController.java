@@ -3,6 +3,7 @@ package com.campus.events.controller;
 
 import com.campus.events.model.Event;
 import com.campus.events.repository.EventRepository;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,15 +29,17 @@ public class EventController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String date,
             Model model,
-            Principal principal) {
+            Principal principal,
+            Authentication authentication) {
 
         LocalDate fromDate = null;
+        String dateError = null;
 
         if (date != null && !date.isBlank()) {
             try {
                 fromDate = LocalDate.parse(date);
             } catch (DateTimeParseException e) {
-                fromDate = null;
+                dateError = "Enter a valid date.";
             }
         }
 
@@ -60,7 +63,11 @@ public class EventController {
         model.addAttribute("selectedDate",
                 fromDate == null ? "" : fromDate.toString());
         model.addAttribute("filtersActive", filtersActive);
+        model.addAttribute("dateError", dateError);
         model.addAttribute("signedIn", principal != null);
+        model.addAttribute("isOrganizer", authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ORGANIZER".equals(authority.getAuthority())));
 
         return "events";
     }

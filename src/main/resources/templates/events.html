@@ -1,40 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Upcoming Campus Events</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="stylesheet" th:href="@{/css/events.css}">
+</head>
+<body class="events-page">
+<main class="events-main">
+    <header class="page-header">
+        <h1>Upcoming Campus Events</h1>
+        <p>Discover activities, connect with students, and get involved on campus.</p>
+    </header>
 
-<form class="search-form" th:action="@{/events}" method="get">
+    <nav class="account-links" aria-label="Account">
+        <a class="account-button" th:unless="${signedIn}" th:href="@{/login}">Sign in</a>
+        <a class="account-button account-button--secondary"
+           th:unless="${signedIn}" th:href="@{/register}">Create an account</a>
+        <a class="account-button" th:if="${isOrganizer}" th:href="@{/manage-events}">Manage events</a>
+        <form th:if="${signedIn}" th:action="@{/logout}" method="post">
+            <button class="account-button account-button--secondary" type="submit">Sign out</button>
+        </form>
+    </nav>
 
-    <div class="form-group">
-        <label for="search">Search by name</label>
-        <input type="text" id="search" name="search"
-               th:value="${search}" placeholder="e.g. Career Fair">
-    </div>
+    <form class="search-form" th:action="@{/events}" method="get">
+        <div class="form-group">
+            <label for="search">Search by name</label>
+            <input type="text" id="search" name="search"
+                   th:value="${search}" placeholder="e.g. Career Fair">
+        </div>
 
-    <div class="form-group">
-        <label for="category">Category</label>
-        <select id="category" name="category">
-            <option value="">All categories</option>
-            <option th:each="cat : ${categories}"
-                    th:value="${cat}"
-                    th:text="${cat}"
-                    th:selected="${cat == selectedCategory}">
-                Category
-            </option>
-        </select>
-    </div>
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">All categories</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat}"
+                        th:text="${cat}"
+                        th:selected="${cat == selectedCategory}">
+                    Category
+                </option>
+            </select>
+        </div>
 
-    <div class="form-group">
-        <label for="date">On or after date</label>
-        <input type="date" id="date" name="date"
-               th:value="${selectedDate}">
-    </div>
+        <div class="form-group">
+            <label for="date">On or after date</label>
+            <input type="date" id="date" name="date" th:value="${selectedDate}">
+        </div>
 
-    <div class="form-buttons">
-        <button type="submit" class="account-button">Search</button>
-        <a th:href="@{/events}"
-           class="account-button account-button--secondary">Clear</a>
-    </div>
+        <div class="form-buttons">
+            <button type="submit" class="account-button">Search</button>
+            <a th:href="@{/events}" class="account-button account-button--secondary">Clear</a>
+        </div>
+    </form>
 
-</form>
+    <p class="date-error" th:if="${dateError}" th:text="${dateError}" role="alert"></p>
+    <p class="results-count" th:if="${filtersActive}"
+       th:text="${#lists.size(events)} + ' event(s) found'">
+        0 event(s) found
+    </p>
 
-<p class="results-count" th:if="${filtersActive}"
-   th:text="${#lists.size(events)} + ' event(s) found'">
-    0 event(s) found
-</p>
+    <section class="events-container" aria-label="Upcoming events">
+        <p th:if="${#lists.isEmpty(events)}" class="empty-message"
+           th:text="${filtersActive ? 'No events match your search. Try changing or clearing your filters.' : 'No upcoming events available right now.'}">
+            No upcoming events available right now.
+        </p>
+
+        <article th:each="event : ${events}" class="event-card">
+            <h2 th:text="${event.name}">Event Name</h2>
+            <p class="event-description" th:text="${event.description}">Event description</p>
+
+            <div class="event-details">
+                <p><strong>Date:</strong>
+                    <span th:text="${#temporals.format(event.date, 'MMMM d, yyyy')}">Event date</span>
+                </p>
+                <p><strong>Time:</strong>
+                    <span th:text="${#temporals.format(event.time, 'h:mm a')}">Event time</span>
+                </p>
+                <p><strong>Location:</strong> <span th:text="${event.location}">Event location</span></p>
+                <span class="event-category" th:text="${event.category}">Category</span>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>
