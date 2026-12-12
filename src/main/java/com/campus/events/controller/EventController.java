@@ -1,3 +1,4 @@
+
 package com.campus.events.controller;
 
 import com.campus.events.model.Event;
@@ -29,8 +30,8 @@ public class EventController {
             Model model,
             Principal principal) {
 
-        //Parse the date filter will ignore it if it is blank or invalid
         LocalDate fromDate = null;
+
         if (date != null && !date.isBlank()) {
             try {
                 fromDate = LocalDate.parse(date);
@@ -42,22 +43,22 @@ public class EventController {
         String searchText = (search == null) ? "" : search.trim();
         String selectedCategory = (category == null) ? "" : category.trim();
 
-        //The repository query treats null as having no filter applied
         List<Event> events = eventRepository.search(
-            searchText.isEmpty() ? null : searchText,
-            selectedCategory.isEmpty() ? null : selectedCategory,
-            fromDate
+                searchText.isEmpty() ? null : searchText,
+                selectedCategory.isEmpty() ? null : selectedCategory,
+                fromDate
         );
 
         boolean filtersActive = !searchText.isEmpty()
-            || !selectedCategory.isEmpty()
-            || fromDate != null;
+                || !selectedCategory.isEmpty()
+                || fromDate != null;
 
         model.addAttribute("events", events);
         model.addAttribute("categories", eventRepository.findDistinctCategories());
         model.addAttribute("search", searchText);
         model.addAttribute("selectedCategory", selectedCategory);
-        model.addAttribute("selectedDate", fromDate == null ? "" : fromDate.toString());
+        model.addAttribute("selectedDate",
+                fromDate == null ? "" : fromDate.toString());
         model.addAttribute("filtersActive", filtersActive);
         model.addAttribute("signedIn", principal != null);
 

@@ -1,0 +1,124 @@
+.account-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #3157a4;
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.account-button:hover {
+    background: #254583;
+}
+
+.account-button--secondary {
+    background: #e8eefc;
+    color: #3157a4;
+}
+
+.account-button--secondary:hover {
+    background: #d9e4fb;
+}
+
+.account-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.auth-page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    margin: 0;
+    padding: clamp(24px, 8vh, 80px) 16px 24px;
+    background: #f3f5f9;
+    color: #24344d;
+    font: 16px Arial, sans-serif;
+}
+
+.auth-card {
+    box-sizing: border-box;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: clamp(20px, 6vw, 32px);
+    border-top: 4px solid #3157a4;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+.auth-card h1 {
+    margin: 0 0 24px;
+    font-size: clamp(24px, 6vw, 32px);
+    text-align: center;
+}
+
+.auth-card label {
+    display: block;
+    font-weight: bold;
+}
+
+.auth-card input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid #9ba9bf;
+    border-radius: 8px;
+    color: inherit;
+    font: inherit;
+}
+
+.auth-card .account-button {
+    width: 100%;
+}
+
+.account-button:focus-visible,
+.auth-card :is(input, a):focus-visible {
+    outline: 3px solid #3157a4;
+    outline-offset: 3px;
+}
+
+.auth-card a {
+    color: #3157a4;
+    text-underline-offset: 3px;
+}
+
+.auth-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 20px;
+    margin-top: 24px;
+}
+
+.auth-hint {
+    margin-top: -6px;
+    color: #52627a;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.auth-card [role="alert"],
+.auth-card [role="status"] {
+    padding: 12px;
+    border-radius: 8px;
+    background: #e8eefc;
+    line-height: 1.5;
+}
+
+.auth-card [role="alert"] {
+    background: #fcebea;
+    color: #8a2525;
+}
