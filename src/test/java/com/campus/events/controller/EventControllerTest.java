@@ -1,7 +1,10 @@
 package com.campus.events.controller;
 
 import com.campus.events.model.Event;
+import com.campus.events.model.User;
 import com.campus.events.repository.EventRepository;
+import com.campus.events.repository.RegistrationRepository;
+import com.campus.events.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -11,6 +14,7 @@ import org.springframework.ui.ExtendedModelMap;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,12 +25,16 @@ import static org.mockito.Mockito.when;
 class EventControllerTest {
 
     private EventRepository eventRepository;
+    private RegistrationRepository registrationRepository;
+    private UserRepository userRepository;
     private EventController controller;
 
     @BeforeEach
     void setUp() {
         eventRepository = mock(EventRepository.class);
-        controller = new EventController(eventRepository);
+        registrationRepository = mock(RegistrationRepository.class);
+        userRepository = mock(UserRepository.class);
+        controller = new EventController(eventRepository, registrationRepository, userRepository);
     }
 
     @Test
@@ -74,5 +82,26 @@ class EventControllerTest {
         assertEquals("Enter a valid date.", model.getAttribute("dateError"));
         assertEquals("", model.getAttribute("selectedDate"));
         assertEquals(Boolean.FALSE, model.getAttribute("filtersActive"));
+    }
+
+    @Test
+    void studentSeesWhichEventsTheyAreRegisteredFor() {
+        var student = mock(User.class);
+        when(student.getId()).thenReturn(5L);
+        var authentication = new UsernamePasswordAuthenticationToken(
+                "student@example.test",
+                "unused",
+                List.of(new SimpleGrantedAuthority("ROLE_STUDENT")));
+        var model = new ExtendedModelMap();
+
+        when(eventRepository.search(null, null, null)).thenReturn(List.of());
+        when(eventRepository.findDistinctCategories()).thenReturn(List.of());
+        when(userRepository.findByEmail("student@example.test")).thenReturn(Optional.of(student));
+        when(registrationRepository.findEventIdsByUserId(5L)).thenReturn(List.of(7L));
+
+        controller.showUpcomingEvents(null, null, null, model, authentication, authentication);
+
+        assertTrue((Boolean) model.getAttribute("isStudent"));
+        assertEquals(List.of(7L), model.getAttribute("registeredEventIds"));
     }
 }

@@ -3,6 +3,8 @@ package com.campus.events.controller;
 
 import com.campus.events.model.Event;
 import com.campus.events.repository.EventRepository;
+import com.campus.events.repository.RegistrationRepository;
+import com.campus.events.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,15 +14,22 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
 public class EventController {
 
     private final EventRepository eventRepository;
+    private final RegistrationRepository registrationRepository;
+    private final UserRepository userRepository;
 
-    public EventController(EventRepository eventRepository) {
+    public EventController(EventRepository eventRepository,
+                           RegistrationRepository registrationRepository,
+                           UserRepository userRepository) {
         this.eventRepository = eventRepository;
+        this.registrationRepository = registrationRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/events")
@@ -68,6 +77,22 @@ public class EventController {
         model.addAttribute("isOrganizer", authentication != null
                 && authentication.getAuthorities().stream()
                 .anyMatch(authority -> "ROLE_ORGANIZER".equals(authority.getAuthority())));
+
+        boolean isStudent = authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_STUDENT".equals(authority.getAuthority()));
+
+        // ids of the events this student already registered for
+        List<Long> registeredEventIds = new ArrayList<>();
+
+        if (isStudent) {
+            userRepository.findByEmail(principal.getName())
+                    .ifPresent(student -> registeredEventIds.addAll(
+                            registrationRepository.findEventIdsByUserId(student.getId())));
+        }
+
+        model.addAttribute("isStudent", isStudent);
+        model.addAttribute("registeredEventIds", registeredEventIds);
 
         return "events";
     }

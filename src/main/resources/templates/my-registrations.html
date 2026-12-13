@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Registrations</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="stylesheet" th:href="@{/css/events.css}">
+</head>
+<body class="events-page">
+<main class="events-main">
+    <header class="page-header">
+        <h1>My Registrations</h1>
+        <p>The campus events you have registered for.</p>
+    </header>
+
+    <nav class="account-links" aria-label="Account">
+        <a class="account-button" th:href="@{/events}">Upcoming events</a>
+        <form th:action="@{/logout}" method="post">
+            <button class="account-button account-button--secondary" type="submit">Sign out</button>
+        </form>
+    </nav>
+
+    <div th:if="${success}" th:text="${success}" class="message success-message" role="status"></div>
+    <div th:if="${error}" th:text="${error}" class="message error-message" role="alert"></div>
+
+    <section class="events-container" aria-label="My registrations">
+        <p th:if="${#lists.isEmpty(events)}" class="empty-message">
+            You have not registered for any events yet.
+        </p>
+
+        <article th:each="event : ${events}" class="event-card">
+            <h2 th:text="${event.name}">Event Name</h2>
+            <p class="event-description" th:text="${event.description}">Event description</p>
+
+            <div class="event-details">
+                <p><strong>Date:</strong>
+                    <span th:text="${#temporals.format(event.date, 'MMMM d, yyyy')}">Event date</span>
+                </p>
+                <p><strong>Time:</strong>
+                    <span th:text="${#temporals.format(event.time, 'h:mm a')}">Event time</span>
+                </p>
+                <p><strong>Location:</strong> <span th:text="${event.location}">Event location</span></p>
+                <span class="event-category" th:text="${event.category}">Category</span>
+                <p th:if="${event.cancelled}"><strong>This event was cancelled.</strong></p>
+            </div>
+
+            <div class="registration-actions">
+                <form th:action="@{/registrations/{id}/cancel(id=${event.id})}" method="post"
+                      onsubmit="return confirm('Are you sure you want to cancel your registration?');">
+                    <button class="account-button account-button--secondary" type="submit">Cancel Registration</button>
+                </form>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

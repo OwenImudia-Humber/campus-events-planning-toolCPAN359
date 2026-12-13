@@ -49,7 +49,7 @@ The sample accounts have random passwords. Use an account created through the fo
 
 The public `/events` page reads upcoming, non-cancelled events from the database and supports name search, category filtering, and an on-or-after date filter. Organizer accounts also have a link to `/manage-events`.
 
-The registration entity and database constraints are present, but students cannot yet register for or cancel event registrations through the application.
+Students can register for an upcoming event with the Register button on `/events` and cancel with the Cancel registration button. Students can see all of their events at `/registrations` (My registrations). A student cannot register for a cancelled or past event or register twice for the same event, and can only cancel their own registrations.
 
 ## Event Management
 
